@@ -39,16 +39,15 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
-
                                 "/SmartLead/login",
                                 "/dashboard/createLead"
                         ).permitAll()
 
-                        // Admin
+                        // Admin Routes
                         .requestMatchers("/SmartLead/admin/**")
                         .hasRole("ADMIN")
 
-                        // Provider
+                        // Provider Routes
                         .requestMatchers("/provider/**")
                         .hasRole("PROVIDER")
 
@@ -59,7 +58,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                .addFilterBefore(jwtFilter,
+                .addFilterBefore(
+                        jwtFilter,
                         UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -71,8 +71,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173"
-                // "https://yourfrontend.onrender.com"
+                "http://localhost:5173",
+                "https://leaddistributionfrontend.onrender.com"
         ));
 
         configuration.setAllowedMethods(List.of(
@@ -80,7 +80,8 @@ public class SecurityConfig {
                 "POST",
                 "PUT",
                 "DELETE",
-                "OPTIONS"));
+                "OPTIONS"
+        ));
 
         configuration.setAllowedHeaders(List.of("*"));
 
