@@ -1,4 +1,5 @@
 package in.sp.main.service;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -8,7 +9,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import in.sp.main.service.JwtService;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -29,39 +29,54 @@ public class JwtFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        String authHeader =
-                request.getHeader("Authorization");
+        System.out.println("==================================");
+        System.out.println("REQUEST : " + request.getRequestURI());
 
-        if (authHeader != null
-                && authHeader.startsWith("Bearer ")) {
+        String authHeader = request.getHeader("Authorization");
 
-            String token =
-                    authHeader.substring(7);
+        System.out.println("AUTH HEADER : " + authHeader);
 
-            Claims claims =
-                    jwtService.extractClaims(token);
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
-            String email =
-                    claims.getSubject();
+            try {
 
-            String role =
-                    claims.get("role", String.class);
+                String token = authHeader.substring(7);
 
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            email,
-                            null,
-                            List.of(
-                                    new SimpleGrantedAuthority(
-                                            "ROLE_" + role)));
+                System.out.println("TOKEN : " + token);
 
-            SecurityContextHolder
-                    .getContext()
-                    .setAuthentication(auth);
+                Claims claims = jwtService.extractClaims(token);
+
+                String email = claims.getSubject();
+                String role = claims.get("role", String.class);
+
+                System.out.println("EMAIL : " + email);
+                System.out.println("ROLE : " + role);
+
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(
+                                email,
+                                null,
+                                List.of(
+                                        new SimpleGrantedAuthority(
+                                                "ROLE_" + role)));
+
+                SecurityContextHolder
+                        .getContext()
+                        .setAuthentication(auth);
+
+                System.out.println("AUTHENTICATION SUCCESS");
+
+            } catch (Exception e) {
+
+                System.out.println("JWT ERROR : " + e.getMessage());
+                e.printStackTrace();
+            }
+
+        } else {
+
+            System.out.println("NO AUTH HEADER FOUND");
         }
 
-        filterChain.doFilter(
-                request,
-                response);
+        filterChain.doFilter(request, response);
     }
 }
